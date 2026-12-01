@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { IDENTITAS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import Base from '../layouts/Base.astro';
+import { tanggalId } from '../utils/tanggal';
 
 // Semua tulisan, terbaru di atas. Nomor mengikuti urutan terbit (001 = tulisan pertama).
 const semua = (await getCollection('blog')).sort(
@@ -11,40 +12,34 @@ const menu = semua.slice(0, 3).map((post, i) => ({
 	post,
 	nomor: String(semua.length - i).padStart(3, '0'),
 }));
-
-const tanggal = (d: Date) =>
-	d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
-	<article class="narasi">
+	<section class="pembuka">
 		<p class="identitas">{IDENTITAS}</p>
-		<h1>Halaman pembuka ini memuat kebohongan. Tiga, paling banyak.</h1>
+		<h1>Ini sandbox-ku. Isinya catatan yang masih berkembang, dan <span class="salah">banyak yang salah</span>.</h1>
+		<p class="lead">
+			{SITE_TITLE} adalah tempatku menulis sambil belajar: eksperimen yang gagal, kode yang error,
+			paragraf yang terbengkalai, dan ide yang belum selesai. Bentuknya belum final, isinya pun begitu.
+		</p>
+		<p>
+			Kalau kamu menemukan yang keliru, itu memang bagian dari isinya. Kutulis, kusalahkan,
+			lalu kuperbaiki.
+		</p>
+		<p class="tombol">
+			<a class="utama" href="/blog">Baca catatan</a>
+			<a class="kedua" href="/about">Tentang sandbox ini</a>
+		</p>
+	</section>
 
-		<p>
-			Aku tidak menguntit halaman kosong ini.<br />
-			<span class="bisik">(Masih sepi selama beberapa hari.)</span><br />
-			Quinn menutup bukunya dan tersenyum. “Berhentilah memikirkannya. Tulis saja, dan jadikan bahan pembicaraan kita.”<br />
-			Jadi, aku menulis untukmu.
-		</p>
-		<p>
-			Akankah ada beda antara diperhatikan dan tidak? Dalam mekanika kuantum, ada. Tapi “diamati” bukan soal dipandang, melainkan disentuh alat ukur: hasil ukur sebuah elektron baru menjadi pasti setelah ia berinteraksi dengannya. Manusia bukan elektron. Namun kita juga punya dua keadaan: satu saat sendirian, satu saat ada yang melihat. Bedanya, atom tidak pernah berpura-pura.
-		</p>
-		<p>
-			Quinn tidak pernah membuang masakan yang gagal. Ia menyebutnya data. Aku punya banyak: eksperimen yang tidak berhasil, kode yang error, kalimat yang tidak selesai, dan satu-dua hal yang seharusnya tidak kuakui di depan orang asing.
-		</p>
-		<p>Blog ini aku jadikan sebagai sandbox. Tempat mencoba apa saja, dan boleh rusak.</p>
-		<p>
-			Kamu sudah membaca sejauh ini. Kita bukan orang asing lagi.<br />
-			<span class="bisik">(Kamu masih menghitung kebohongannya, kan?)</span>
-		</p>
-		<p>
-			Duduklah. Menu hari ini kegagalan, disajikan hangat.<br />
-			Quinn sudah menyiapkan hidangannya.<br />
-			Untukmu.
-		</p>
-		<p><a href="#menu">Lihat menunya</a></p>
-	</article>
+	<section class="aturan" aria-labelledby="aturan-judul">
+		<h2 id="aturan-judul">Aturan di sini</h2>
+		<ol>
+			<li>Boleh salah.</li>
+			<li>Yang salah dicatat, bukan disembunyikan.</li>
+			<li>Catatan boleh direvisi kapan saja.</li>
+		</ol>
+	</section>
 
 	<section class="menu" id="menu" aria-labelledby="menu-judul">
 		<div class="kepala">
@@ -53,7 +48,7 @@ const tanggal = (d: Date) =>
 		</div>
 		{
 			menu.length > 0 ? (
-				<ol>
+				<ol class="daftar">
 					{menu.map(({ post, nomor }) => (
 						<li>
 							<span class="nomor">{nomor}</span>
@@ -61,19 +56,20 @@ const tanggal = (d: Date) =>
 								<a href={`/blog/${post.id}/`}>{post.data.title}</a>
 								<p>{post.data.description}</p>
 							</div>
-							<time datetime={post.data.pubDate.toISOString()}>{tanggal(post.data.pubDate)}</time>
+							<time datetime={post.data.pubDate.toISOString()}>{tanggalId(post.data.pubDate)}</time>
 						</li>
 					))}
 				</ol>
 			) : (
-				<p class="kosong">Belum ada menu hari ini.</p>
+				<p class="kosong">Dapurnya baru dibuka. Belum ada menu hari ini.</p>
 			)
 		}
 	</section>
 </Base>
 
 <style>
-	.narasi,
+	.pembuka,
+	.aturan,
 	.menu {
 		max-width: 38rem;
 		margin-inline: auto;
@@ -85,17 +81,62 @@ const tanggal = (d: Date) =>
 	}
 	h1 {
 		font-size: var(--text-2xl);
-		margin-bottom: var(--space-8);
+		margin-bottom: var(--space-6);
 	}
-	.narasi p {
+	.salah {
+		background: linear-gradient(transparent 62%, var(--accent) 62%);
+	}
+	.pembuka p {
+		margin: 0 0 var(--space-4);
+	}
+	.lead {
 		font-family: var(--font-display);
 		font-size: var(--text-lg);
 		line-height: 1.8;
-		margin: 0 0 var(--space-6);
 	}
-	.bisik {
-		color: var(--text-muted);
-		font-style: italic;
+	.tombol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+	}
+	.tombol a {
+		padding: var(--space-2) var(--space-4);
+		border-radius: var(--radius-pill);
+		text-decoration: none;
+		font-weight: 600;
+	}
+	.utama {
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	.kedua {
+		border: 1px solid var(--border);
+		color: var(--text);
+	}
+	.tombol a:hover {
+		text-decoration: underline;
+	}
+
+	.aturan {
+		margin-top: var(--space-12);
+		padding: var(--space-6);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-left: 4px solid var(--accent);
+		border-radius: var(--radius-md);
+	}
+	.aturan h2 {
+		font-size: var(--text-lg);
+		margin-bottom: var(--space-3);
+	}
+	.aturan ol {
+		margin: 0;
+		padding-left: var(--space-6);
+	}
+	.aturan li::marker {
+		color: var(--accent);
+		font-weight: 700;
 	}
 
 	.menu {
@@ -109,15 +150,15 @@ const tanggal = (d: Date) =>
 		padding-bottom: var(--space-2);
 		border-bottom: 3px solid var(--accent);
 	}
-	h2 {
+	.menu h2 {
 		font-size: var(--text-xl);
 	}
-	ol {
+	.daftar {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
-	li {
+	.daftar li {
 		display: grid;
 		grid-template-columns: 3rem 1fr auto;
 		gap: var(--space-4);
@@ -147,7 +188,7 @@ const tanggal = (d: Date) =>
 	}
 
 	@media (max-width: 36rem) {
-		li {
+		.daftar li {
 			grid-template-columns: 2.5rem 1fr;
 		}
 		time {
